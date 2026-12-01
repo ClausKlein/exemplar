@@ -1,5 +1,24 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+cmake_minimum_required(VERSION 3.30...4.5)
+
+project(exemplar_examples LANGUAGES CXX)
+
+if(${PROJECT_IS_TOP_LEVEL})
+    find_package(beman.exemplar 2.4.1 EXACT CONFIG REQUIRED)
+    message(STATUS "Using beman.exemplar config: ${beman.exemplar_CONFIG}")
+
+    if(
+        BEMAN_EXEMPLAR_USE_MODULES
+        AND CMAKE_CXX_STDLIB_MODULES_JSON
+        AND CMAKE_VERSION VERSION_GREATER_EQUAL "4.5.0"
+    )
+        message(STATUS "${PROJECT_NAME} use CXX_MODULES")
+    endif()
+
+    enable_testing()
+endif()
+
 set(ALL_EXAMPLES identity_direct_usage)
 
 # Example `identity_as_default_projection` need ranges support:
@@ -23,6 +42,10 @@ foreach(example ${ALL_EXAMPLES})
     target_link_libraries(
         beman.exemplar.examples.${example}
         PRIVATE beman::exemplar
+    )
+    add_test(
+        NAME beman.exemplar.examples.${example}
+        COMMAND beman.exemplar.examples.${example}
     )
     if(BEMAN_EXEMPLAR_USE_MODULES)
         set_target_properties(
